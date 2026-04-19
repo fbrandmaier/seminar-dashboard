@@ -1,0 +1,72 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+    <meta charset="UTF-8">
+    <title>Souveränitäts-Dashboard V2</title>
+    <style>
+        body { font-family: 'Segoe UI', sans-serif; background-color: #f0f2f5; padding: 20px; color: #1c1e21; }
+        .card { max-width: 600px; margin: auto; background: white; padding: 25px; border-radius: 15px; box-shadow: 0 8px 24px rgba(0,0,0,0.12); }
+        .score-display { text-align: center; padding: 20px; border-bottom: 2px solid #eee; margin-bottom: 20px; }
+        .score-num { font-size: 64px; font-weight: 800; transition: color 0.3s ease; }
+        .control { margin-bottom: 20px; }
+        .control label { display: flex; justify-content: space-between; font-weight: 600; margin-bottom: 8px; font-size: 14px; }
+        input[type=range] { width: 100%; accent-color: #2980b9; cursor: pointer; }
+        .analysis { padding: 15px; border-radius: 8px; font-size: 14px; line-height: 1.4; background: #f8f9fa; border-left: 5px solid #bdc3c7; }
+        .warning { border-left-color: #e74c3c; background: #fff5f5; }
+        .success { border-left-color: #2ecc71; background: #f0fff4; }
+    </style>
+</head>
+<body>
+    <div class="card">
+        <div class="score-display">
+            <div class="score-num" id="score">50</div>
+            <div style="color: #606770; font-size: 12px; text-transform: uppercase;">Souveränitäts-Index</div>
+        </div>
+
+        <div class="control">
+            <label>Anbieter-Konzentration <span id="txtConc">80%</span></label>
+            <input type="range" id="slConc" min="0" max="100" value="80">
+        </div>
+
+        <div class="control">
+            <label>Open-Source-Quote <span id="txtOS">20%</span></label>
+            <input type="range" id="slOS" min="0" max="100" value="20">
+        </div>
+
+        <div class="control">
+            <label>Exit-Bereitschaft (0-10) <span id="txtExit">3</span></label>
+            <input type="range" id="slExit" min="0" max="10" value="3">
+        </div>
+
+        <div id="analysis" class="analysis">Lade Analyse...</div>
+    </div>
+
+<script>
+    const sls = [document.getElementById('slConc'), document.getElementById('slOS'), document.getElementById('slExit')];
+    const txts = [document.getElementById('txtConc'), document.getElementById('txtOS'), document.getElementById('txtExit')];
+    const scoreEl = document.getElementById('score');
+    const analysisEl = document.getElementById('analysis');
+
+    function update() {
+        const c = parseInt(sls[0].value);
+        const o = parseInt(sls[1].value);
+        const e = parseInt(sls[2].value);
+
+        txts[0].innerText = c + "%";
+        txts[1].innerText = o + "%";
+        txts[2].innerText = e;
+
+        // Formel: Invertierte Konzentration + OS + Exit(skaliert) / 3
+        let res = Math.round(((100 - c) + o + (e * 10)) / 3);
+        scoreEl.innerText = res;
+
+        if(res < 35) { scoreEl.style.color = "#e74c3c"; analysisEl.className = "analysis warning"; analysisEl.innerHTML = "<strong>Kritisches Risiko:</strong> Hohe Abhängigkeit bei geringer Handlungsfähigkeit."; }
+        else if(res < 70) { scoreEl.style.color = "#f39c12"; analysisEl.className = "analysis"; analysisEl.innerHTML = "<strong>Teilsouverän:</strong> Stabile Basis, aber punktuelle Klumpenrisiken vorhanden."; }
+        else { scoreEl.style.color = "#2ecc71"; analysisEl.className = "analysis success"; analysisEl.innerHTML = "<strong>Souverän:</strong> Maximale Kontrolle durch Diversität und Exit-Strategie."; }
+    }
+
+    sls.forEach(s => s.addEventListener('input', update));
+    update();
+</script>
+</body>
+</html>
